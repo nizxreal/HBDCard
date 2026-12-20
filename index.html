@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selamat Ulang Tahun, Sayang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Layar Pembuka -->
+  <section id="intro-gate" class="gate" aria-label="Pembuka ucapan">
+    <div class="ambient-glow"></div>
+    <button id="open-btn" class="envelope-btn" type="button" aria-label="Buka kejutan ulang tahun">
+      <span class="envelope-seal" aria-hidden="true">&#10084;</span>
+      <span class="envelope-label">Ketuk untuk membuka, Sayang</span>
+    </button>
+    <p class="gate-hint">Pastikan layar penuh, pelan-pelan bacanya ya</p>
+  </section>
+
+  <!-- Konten Utama -->
+  <main id="story" class="story" hidden>
+    <header class="hero section-reveal">
+      <p class="eyebrow">Hari Spesial Untukmu</p>
+      <h1>Selamat Ulang Tahun,<br /><span class="highlight">Sayangku</span></h1>
+      <p class="hero-sub">
+        Terima kasih sudah lahir ke dunia, bertahan sejauh ini, dan memilih berjalan bersamaku.
+      </p>
+      <div class="scroll-cue" aria-hidden="true">Gulir pelan ke bawah</div>
+    </header>
+
+    <!-- Bagian 1: Lilin Interaktif -->
+    <section class="cake-section section-reveal" aria-label="Tiup lilin">
+      <p class="section-tag">01 / Harapan Pertama</p>
+      <h2>Tutup matamu sebentar, buat satu doa</h2>
+      <p class="section-desc">Ketuk apinya untuk meniup lilin, lalu lihat apa yang muncul.</p>
+
+      <div class="cake-stage">
+        <button id="candle-btn" class="candle" type="button" aria-label="Tiup lilin ulang tahun">
+          <span class="flame" id="flame"></span>
+          <span class="wick"></span>
+          <span class="wax"></span>
+        </button>
+        <div class="cake-top"></div>
+        <div class="cake-body"></div>
+      </div>
+
+      <p id="wish-status" class="wish-status" aria-live="polite">Lilinnya masih menyala, tiup pelan-pelan ya.</p>
+    </section>
+
+    <!-- Bagian 2: Galeri Kenangan Polaroid -->
+    <section class="gallery-section section-reveal" aria-label="Galeri foto kenangan">
+      <p class="section-tag">02 / Potongan Waktu Kita</p>
+      <h2>Momen kecil yang selalu kuingat</h2>
+      <p class="section-desc">Arahkan kursor atau ketuk fotonya untuk membaca catatan di baliknya.</p>
+
+      <div class="polaroid-grid" id="gallery-grid">
+        <!-- Ganti src dengan path foto di folder photos/, misal: photos/foto1.jpg -->
+        <article class="polaroid" tabindex="0">
+          <div class="polaroid-img-wrap">
+            <img src="photos/foto1.jpg" alt="Kenangan pertama kita" loading="lazy" />
+          </div>
+          <p class="polaroid-caption">Hari waktu kamu senyum tanpa sadar, aku langsung jatuh cinta lagi.</p>
+        </article>
+
+        <article class="polaroid" tabindex="0">
+          <div class="polaroid-img-wrap">
+            <img src="photos/foto2.jpg" alt="Jalan bersama" loading="lazy" />
+          </div>
+          <p class="polaroid-caption">Pulang paling malam tapi rasanya masih kurang lama sama kamu.</p>
+        </article>
+
+        <article class="polaroid" tabindex="0">
+          <div class="polaroid-img-wrap">
+            <img src="photos/foto3.jpg" alt="Momen favorit" loading="lazy" />
+          </div>
+          <p class="polaroid-caption">Di antara semua tempat ramai, sebelahmu selalu jadi rumah.</p>
+        </article>
+
+        <article class="polaroid" tabindex="0">
+          <div class="polaroid-img-wrap">
+            <img src="photos/foto4.jpg" alt="Tawa kita" loading="lazy" />
+          </div>
+          <p class="polaroid-caption">Semoga tahun ini lebih banyak tawa receh kayak hari ini.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bagian 3: Hal-hal kecil yang kusuka -->
+    <section class="reasons-section section-reveal" aria-label="Alasan sayang">
+      <p class="section-tag">03 / Tentang Kamu</p>
+      <h2>Hal sederhana yang bikin aku selalu sayang</h2>
+      <div class="reasons-list">
+        <div class="reason-card">
+          <span class="reason-num">01</span>
+          <p>Caramu tetap lembut bahkan saat harimu lagi berat.</p>
+        </div>
+        <div class="reason-card">
+          <span class="reason-num">02</span>
+          <p>Cerita panjangmu tentang hal-hal kecil yang selalu berhasil bikin aku betah dengar.</p>
+        </div>
+        <div class="reason-card">
+          <span class="reason-num">03</span>
+          <p>Pelukanmu yang selalu terasa seperti tempat paling aman buat pulang.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 4: Surat Panjang dengan Efek Ketik -->
+    <section class="letter-section section-reveal" aria-label="Surat cinta">
+      <p class="section-tag">04 / Surat Untukmu</p>
+      <div class="letter-paper">
+        <p class="letter-salutation">Untuk kamu, Sayang,</p>
+        <p id="typed-letter" class="letter-body"></p>
+        <p class="letter-sign">— Yang selalu memilihmu, setiap hari</p>
+      </div>
+    </section>
+
+    <!-- Penutup -->
+    <footer class="closing section-reveal">
+      <h2>Peluk jauh dulu, ya?</h2>
+      <p>Ketuk tombol di bawah kalau kamu mau ulang kembang apinya.</p>
+      <button id="replay-confetti" class="btn-outline" type="button">Rayakan Lagi</button>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
