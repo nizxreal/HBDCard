@@ -99,6 +99,9 @@ const starCardCaptionEl = document.getElementById("star-card-caption");
 const starCardSignEl = document.getElementById("star-card-sign");
 const starPrevBtn = document.getElementById("star-prev");
 const starNextBtn = document.getElementById("star-next");
+const polaroidTrackEl = document.getElementById("polaroid-track");
+const polPrevBtn = document.getElementById("pol-prev");
+const polNextBtn = document.getElementById("pol-next");
 const typedLetter = document.getElementById("typed-letter");
 const replayFlashbackBtn = document.getElementById("replay-flashback");
 const replayBtn = document.getElementById("replay-confetti");
@@ -115,19 +118,19 @@ const confettiCtx = confettiCanvas.getContext("2d");
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// --- Partikel Cahaya Latar ---
+// --- Partikel Cahaya Latar (Gerak Diagonal Kiri-Atas ke Kanan-Bawah / Sebaliknya) ---
 let ambientDots = [];
 function resizeCanvases() {
   ambientCanvas.width = confettiCanvas.width = window.innerWidth;
   ambientCanvas.height = confettiCanvas.height = window.innerHeight;
-  const count = Math.min(48, Math.floor(window.innerWidth / 26));
+  const count = Math.min(52, Math.floor(window.innerWidth / 24));
   ambientDots = Array.from({ length: count }, () => ({
     x: Math.random() * ambientCanvas.width,
     y: Math.random() * ambientCanvas.height,
-    r: Math.random() * 2 + 0.8,
-    vy: -(Math.random() * 0.3 + 0.1),
-    vx: (Math.random() - 0.5) * 0.15,
-    alpha: Math.random() * 0.45 + 0.15
+    r: Math.random() * 2.4 + 1,
+    vx: Math.random() * 0.42 + 0.14,
+    vy: -(Math.random() * 0.28 + 0.08),
+    alpha: Math.random() * 0.55 + 0.22
   }));
 }
 window.addEventListener("resize", resizeCanvases);
@@ -139,13 +142,14 @@ function tickAmbient() {
   for (const d of ambientDots) {
     d.x += d.vx;
     d.y += d.vy;
+    if (d.x > ambientCanvas.width + 10) d.x = -10;
     if (d.y < -10) {
       d.y = ambientCanvas.height + 10;
       d.x = Math.random() * ambientCanvas.width;
     }
     ambientCtx.beginPath();
     ambientCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-    ambientCtx.fillStyle = `rgba(231, 190, 138, ${d.alpha})`;
+    ambientCtx.fillStyle = `rgba(255, 245, 220, ${d.alpha})`;
     ambientCtx.fill();
   }
   requestAnimationFrame(tickAmbient);
@@ -167,7 +171,7 @@ function drawHeart(ctx, size) {
 
 function launchConfetti(count = 110, originX = 0.5, originY = 0.38) {
   if (prefersReducedMotion) return;
-  const colors = ["#e57a84", "#e7be8a", "#fffaf4", "#f3a6b8", "#ffd166"];
+  const colors = ["#ff2e7a", "#ff85b3", "#fff59d", "#ffffff", "#ffb3d1"];
   for (let i = 0; i < count; i++) {
     particles.push({
       x: confettiCanvas.width * (originX + (Math.random() - 0.5) * 0.35),
@@ -332,10 +336,12 @@ starCardImgEl.addEventListener("error", () => {
 starPrevBtn.addEventListener("click", () => showStarMemory(activeStar - 1));
 starNextBtn.addEventListener("click", () => showStarMemory(activeStar + 1));
 
+const POLAROID_ICONS = ["&#10084;", "&#10022;", "&#10047;", "&#9733;", "&#10085;", "&#10048;"];
+
 function renderMemories() {
   const coords = buildStarCoords(MEMORIES.length);
   MEMORIES.forEach((m, idx) => {
-    // 1. Frame foto melayang (hanya tampil jika src valid)
+    // 1. Frame foto melayang di Cinema (hanya tampil jika src valid)
     const slide = document.createElement("div");
     slide.className = "cinema-slide";
     if (m.src) {
@@ -381,11 +387,66 @@ function renderMemories() {
     starBtn.innerHTML = `<span class="star-node-core"></span><span class="star-node-tag">${formatNum(idx + 1)}</span>`;
     starBtn.addEventListener("click", () => showStarMemory(idx));
     constellationNodesEl.appendChild(starBtn);
+
+    // 4. Kartu Polaroid Horizontal 3D Flip (dengan ilustrasi lembut jika tanpa foto)
+    const pol = document.createElement("article");
+    pol.className = "polaroid";
+    pol.tabIndex = 0;
+    pol.setAttribute("role", "button");
+    pol.setAttribute("aria-pressed", "false");
+    const icon = POLAROID_ICONS[idx % POLAROID_ICONS.length];
+    pol.innerHTML = `
+      <div class="polaroid-inner">
+        <div class="polaroid-face polaroid-front">
+          <div class="polaroid-img-wrap">
+            ${m.src ? `<img src="${m.src}" alt="${m.title}" loading="lazy" />` : ""}
+            <div class="polaroid-art" ${m.src ? "hidden" : ""}>
+              <span class="polaroid-art-icon" aria-hidden="true">${icon}</span>
+              <span class="polaroid-art-label">${m.date}</span>
+            </div>
+          </div>
+          <p class="polaroid-caption">${m.title}</p>
+          <span class="flip-hint">Ketuk untuk balik &rarr;</span>
+        </div>
+        <div class="polaroid-face polaroid-back">
+          <span class="back-tag">${m.date}</span>
+          <p>${m.caption}</p>
+          <span class="back-sign">${m.sign}</span>
+        </div>
+      </div>
+    `;
+    const pImg = pol.querySelector("img");
+    const pArt = pol.querySelector(".polaroid-art");
+    if (pImg) {
+      pImg.addEventListener("error", () => {
+        pImg.remove();
+        pArt.hidden = false;
+      });
+    }
+    const toggleFlip = () => {
+      const flipped = pol.classList.toggle("is-flipped");
+      pol.setAttribute("aria-pressed", String(flipped));
+    };
+    pol.addEventListener("click", toggleFlip);
+    pol.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleFlip();
+      }
+    });
+    polaroidTrackEl.appendChild(pol);
   });
   showStarMemory(0);
 }
 
-// --- Animasi Kanvas Hybrid Cinema ---
+polPrevBtn.addEventListener("click", () => {
+  polaroidTrackEl.scrollBy({ left: -270, behavior: "smooth" });
+});
+polNextBtn.addEventListener("click", () => {
+  polaroidTrackEl.scrollBy({ left: 270, behavior: "smooth" });
+});
+
+// --- Animasi Kanvas Hybrid Cinema (Nuansa Pink Cerah Gradasi) ---
 const SCENES = ["starfall", "lanterns", "fireflies", "rainlights", "aurora", "heartworks"];
 const sceneSeeds = Array.from({ length: 42 }, (_, i) => ({
   x: Math.random(),
@@ -419,15 +480,15 @@ function drawCinemaFrame(t) {
   const scene = item.scene || SCENES[currentSlide % SCENES.length];
 
   const palettes = {
-    starfall: ["#120c1e", "#2b1630"],
-    lanterns: ["#170c14", "#3b1c24"],
-    fireflies: ["#0b1417", "#192d29"],
-    rainlights: ["#0e0f1a", "#261c2c"],
-    aurora: ["#0b1320", "#221730"],
-    heartworks: ["#190b16", "#371628"]
+    starfall: ["#ff80b5", "#b81e62"],
+    lanterns: ["#ff9a9e", "#d6296c"],
+    fireflies: ["#ff77ad", "#9e1c58"],
+    rainlights: ["#ff88ba", "#ad2465"],
+    aurora: ["#ffa6c9", "#c9226b"],
+    heartworks: ["#ff70a6", "#b0185b"]
   };
   const [cTop, cBot] = palettes[scene] || palettes.starfall;
-  const bg = cinemaCtx.createLinearGradient(0, 0, 0, h);
+  const bg = cinemaCtx.createLinearGradient(0, 0, w, h);
   bg.addColorStop(0, cTop);
   bg.addColorStop(1, cBot);
   cinemaCtx.fillStyle = bg;
@@ -444,46 +505,46 @@ function drawCinemaFrame(t) {
       cinemaCtx.lineTo(w, h);
       cinemaCtx.lineTo(0, h);
       cinemaCtx.closePath();
-      cinemaCtx.fillStyle = band % 2 === 0 ? "rgba(229, 122, 132, 0.12)" : "rgba(231, 190, 138, 0.1)";
+      cinemaCtx.fillStyle = band % 2 === 0 ? "rgba(255, 255, 255, 0.16)" : "rgba(255, 245, 157, 0.14)";
       cinemaCtx.fill();
     }
   }
 
   sceneSeeds.forEach((d, i) => {
-    const px = ((d.x + (scene === "rainlights" ? -t * 0.08 * d.v : Math.sin(t * 0.3 + d.p) * 0.03)) % 1 + 1) % 1 * w;
+    const px = ((d.x + (scene === "rainlights" ? -t * 0.08 * d.v : t * 0.03 * d.v + Math.sin(t * 0.4 + d.p) * 0.02)) % 1 + 1) % 1 * w;
     const py = ((d.y + (scene === "lanterns" || scene === "heartworks" ? -t * 0.06 * d.v : scene === "rainlights" ? t * 0.35 * d.v : 0)) % 1 + 1) % 1 * h;
 
     if (scene === "rainlights") {
-      cinemaCtx.strokeStyle = `rgba(231, 190, 138, ${0.14 + d.s * 0.08})`;
-      cinemaCtx.lineWidth = 1;
+      cinemaCtx.strokeStyle = `rgba(255, 255, 255, ${0.22 + d.s * 0.1})`;
+      cinemaCtx.lineWidth = 1.2;
       cinemaCtx.beginPath();
       cinemaCtx.moveTo(px, py);
-      cinemaCtx.lineTo(px - 5, py + 16 * d.v);
+      cinemaCtx.lineTo(px - 6, py + 16 * d.v);
       cinemaCtx.stroke();
     } else if (scene === "lanterns") {
       const lw = 10 + d.s * 5;
       const lh = lw * 1.35;
-      const glow = cinemaCtx.createRadialGradient(px, py, 1, px, py, lw * 2.2);
-      glow.addColorStop(0, "rgba(255, 200, 120, 0.45)");
-      glow.addColorStop(1, "rgba(255, 200, 120, 0)");
+      const glow = cinemaCtx.createRadialGradient(px, py, 1, px, py, lw * 2.3);
+      glow.addColorStop(0, "rgba(255, 245, 180, 0.65)");
+      glow.addColorStop(1, "rgba(255, 245, 180, 0)");
       cinemaCtx.fillStyle = glow;
       cinemaCtx.beginPath();
-      cinemaCtx.arc(px, py, lw * 2.2, 0, Math.PI * 2);
+      cinemaCtx.arc(px, py, lw * 2.3, 0, Math.PI * 2);
       cinemaCtx.fill();
-      cinemaCtx.fillStyle = "rgba(255, 198, 124, 0.85)";
+      cinemaCtx.fillStyle = "rgba(255, 232, 166, 0.9)";
       cinemaCtx.fillRect(px - lw / 2, py - lh / 2, lw, lh);
     } else if (scene === "heartworks") {
-      const pulse = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + d.p));
+      const pulse = 0.45 + 0.55 * Math.abs(Math.sin(t * 1.5 + d.p));
       cinemaCtx.save();
       cinemaCtx.translate(px, py);
-      cinemaCtx.fillStyle = i % 2 === 0 ? `rgba(229, 122, 132, ${pulse * 0.55})` : `rgba(231, 190, 138, ${pulse * 0.5})`;
-      drawHeart(cinemaCtx, 4 + d.s * 3.5);
+      cinemaCtx.fillStyle = i % 2 === 0 ? `rgba(255, 255, 255, ${pulse * 0.65})` : `rgba(255, 245, 157, ${pulse * 0.6})`;
+      drawHeart(cinemaCtx, 4.5 + d.s * 3.5);
       cinemaCtx.restore();
     } else {
-      const alpha = scene === "fireflies" ? 0.25 + 0.7 * Math.abs(Math.sin(t * 2.1 + d.p)) : 0.3 + 0.6 * Math.abs(Math.sin(t * 1.4 + d.p));
+      const alpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.8 + d.p));
       cinemaCtx.beginPath();
-      cinemaCtx.arc(px, py, d.s * (scene === "fireflies" ? 2.1 : 1.3), 0, Math.PI * 2);
-      cinemaCtx.fillStyle = scene === "fireflies" ? `rgba(247, 226, 148, ${alpha})` : `rgba(255, 250, 244, ${alpha})`;
+      cinemaCtx.arc(px, py, d.s * (scene === "fireflies" ? 2.2 : 1.4), 0, Math.PI * 2);
+      cinemaCtx.fillStyle = scene === "fireflies" ? `rgba(255, 245, 157, ${alpha})` : `rgba(255, 255, 255, ${alpha})`;
       cinemaCtx.fill();
     }
   });
@@ -493,10 +554,10 @@ function drawCinemaFrame(t) {
     const sx = w * (0.85 - cycle * 0.7);
     const sy = h * (0.12 + cycle * 0.45);
     const grad = cinemaCtx.createLinearGradient(sx, sy, sx + 90, sy - 48);
-    grad.addColorStop(0, "rgba(255, 250, 244, 0.95)");
-    grad.addColorStop(1, "rgba(231, 190, 138, 0)");
+    grad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+    grad.addColorStop(1, "rgba(255, 245, 157, 0)");
     cinemaCtx.strokeStyle = grad;
-    cinemaCtx.lineWidth = 2;
+    cinemaCtx.lineWidth = 2.4;
     cinemaCtx.beginPath();
     cinemaCtx.moveTo(sx, sy);
     cinemaCtx.lineTo(sx + 90, sy - 48);
@@ -508,7 +569,7 @@ function drawCinemaFrame(t) {
 const skyTwinkles = Array.from({ length: 55 }, () => ({
   x: Math.random(),
   y: Math.random(),
-  r: Math.random() * 1.4 + 0.4,
+  r: Math.random() * 1.5 + 0.5,
   phase: Math.random() * Math.PI * 2
 }));
 
@@ -519,10 +580,10 @@ function drawConstellationFrame(t) {
   constellationCtx.clearRect(0, 0, w, h);
 
   for (const s of skyTwinkles) {
-    const a = 0.18 + 0.55 * Math.abs(Math.sin(t * 1.3 + s.phase));
+    const a = 0.25 + 0.65 * Math.abs(Math.sin(t * 1.3 + s.phase));
     constellationCtx.beginPath();
     constellationCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-    constellationCtx.fillStyle = `rgba(255, 250, 244, ${a})`;
+    constellationCtx.fillStyle = `rgba(255, 255, 255, ${a})`;
     constellationCtx.fill();
   }
 
@@ -534,8 +595,8 @@ function drawConstellationFrame(t) {
       constellationCtx.beginPath();
       constellationCtx.moveTo(a.x * w, a.y * h);
       constellationCtx.lineTo(b.x * w, b.y * h);
-      constellationCtx.strokeStyle = lit ? "rgba(229, 122, 132, 0.72)" : "rgba(231, 190, 138, 0.25)";
-      constellationCtx.lineWidth = lit ? 2 : 1.2;
+      constellationCtx.strokeStyle = lit ? "rgba(255, 245, 157, 0.9)" : "rgba(255, 255, 255, 0.35)";
+      constellationCtx.lineWidth = lit ? 2.2 : 1.2;
       constellationCtx.setLineDash(lit ? [] : [5, 6]);
       constellationCtx.stroke();
     }

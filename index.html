@@ -6,7 +6,7 @@
   <title>Selamat Ulang Tahun, Sayang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -19,8 +19,10 @@
     <span id="music-label">Musik: Nyala</span>
   </button>
 
-  <!-- Layar Pembuka -->
+  <!-- Layar Pembuka (Tirai Belah Horizontal) -->
   <section id="intro-gate" class="gate" aria-label="Pembuka ucapan">
+    <div class="gate-curtain left" aria-hidden="true"></div>
+    <div class="gate-curtain right" aria-hidden="true"></div>
     <div class="ambient-glow"></div>
     <div class="envelope-stage">
       <button id="open-btn" class="envelope-btn" type="button" aria-label="Buka kejutan ulang tahun">
@@ -36,23 +38,23 @@
   <!-- Konten Utama -->
   <main id="story" class="story" hidden>
     <!-- Hero -->
-    <header class="hero section-reveal">
+    <header class="hero section-reveal" data-reveal="zoom">
       <span class="hero-badge">Edisi Spesial Hari Lahirmu</span>
       <h1>Selamat Ulang Tahun,<br /><span class="highlight">Sayangku</span></h1>
       <p class="hero-sub">
-        Terima kasih sudah lahir ke dunia, bertahan sejauh ini, dan memilih berjalan bersamaku di hari-hari baik maupun berat.
+        Terima kasih sudah lahir ke dunia, bertahan sejauh ini, dan memilih berjalan bersamaku di hari-hari cerah maupun mendung.
       </p>
       <div class="scroll-cue" aria-hidden="true">
-        <span>Gulir pelan ke bawah</span>
+        <span>Jelajahi pelan-pelan</span>
         <span class="scroll-line"></span>
       </div>
     </header>
 
     <!-- Bagian 1: Lilin Interaktif + Asap -->
-    <section class="cake-section section-reveal" aria-label="Tiup lilin">
+    <section class="cake-section section-reveal" data-reveal="left" aria-label="Tiup lilin">
       <p class="section-tag">01 / Harapan Pertama</p>
       <h2>Tutup matamu sebentar, buat satu doa</h2>
-      <p class="section-desc">Ketuk apinya untuk meniup lilin, lalu saksikan semua kenangan kita diputar ulang.</p>
+      <p class="section-desc">Ketuk apinya untuk meniup lilin, lalu saksikan semua kenangan kita meluncur.</p>
 
       <div class="cake-stage">
         <button id="candle-btn" class="candle" type="button" aria-label="Tiup lilin ulang tahun">
@@ -76,20 +78,17 @@
       <p id="wish-status" class="wish-status" aria-live="polite">Lilinnya masih menyala, buat doamu dulu lalu ketuk apinya ya.</p>
     </section>
 
-    <!-- Bagian 2: Hybrid Cinema Flashback (Animasi Canvas + Frame Foto Melayang Opsional) -->
-    <section class="flashback-section section-reveal" aria-label="Pemutaran kilas balik">
+    <!-- Bagian 2: Hybrid Cinema Flashback -->
+    <section class="flashback-section section-reveal" data-reveal="right" aria-label="Pemutaran kilas balik">
       <p class="section-tag">02 / Kilas Balik Kita</p>
       <h2>Memutar ulang potongan waktu</h2>
-      <p class="section-desc">Setiap bab punya suasana animasinya sendiri—dengan atau tanpa foto, ceritanya tetap hidup.</p>
+      <p class="section-desc">Setiap bab punya suasana animasinya sendiri—mengalir pelan bersama kenangan kita.</p>
 
       <div class="cinema-frame">
         <canvas id="cinema-canvas" class="cinema-canvas" aria-hidden="true"></canvas>
-        <div class="cinema-grain" aria-hidden="true"></div>
         <div class="cinema-vignette" aria-hidden="true"></div>
-        <div class="cinema-letterbox top" aria-hidden="true"></div>
-        <div class="cinema-letterbox bottom" aria-hidden="true"></div>
 
-        <!-- Frame foto melayang (hanya muncul jika chapter punya foto yang valid) -->
+        <!-- Slide foto meluncur horizontal (hanya muncul jika chapter punya foto valid) -->
         <div class="cinema-slides" id="cinema-slides"></div>
 
         <div class="cinema-overlay">
@@ -112,10 +111,10 @@
     </section>
 
     <!-- Bagian 3: Rasi Bintang Kenangan -->
-    <section class="constellation-section section-reveal" aria-label="Rasi bintang kenangan">
+    <section class="constellation-section section-reveal" data-reveal="left" aria-label="Rasi bintang kenangan">
       <p class="section-tag">03 / Rasi Bintang Kita</p>
       <h2>Ketuk bintang untuk membuka tiap cerita</h2>
-      <p class="section-desc">Setiap bintang menyimpan satu kenangan dan harapan—gabungkan semua cahayanya.</p>
+      <p class="section-desc">Setiap titik menyala menyambung satu kenangan dan doa kecil untukmu.</p>
 
       <div class="constellation-wrap">
         <div class="constellation-sky" id="constellation-sky">
@@ -150,20 +149,36 @@
       </div>
     </section>
 
-    <!-- Bagian 4: Tentang Kamu + Pelukan Virtual -->
-    <section class="reasons-section section-reveal" aria-label="Alasan sayang">
-      <p class="section-tag">04 / Tentang Kamu</p>
+    <!-- Bagian 4: Deretan Polaroid Horizontal 3D Flip -->
+    <section class="polaroid-section section-reveal" data-reveal="right" aria-label="Galeri polaroid">
+      <div class="polaroid-header">
+        <div>
+          <p class="section-tag">04 / Galeri Polaroid</p>
+          <h2>Geser ke samping, ketuk untuk membalik</h2>
+        </div>
+        <div class="polaroid-nav">
+          <button id="pol-prev" class="ctrl-btn" type="button" aria-label="Geser polaroid ke kiri">&larr;</button>
+          <button id="pol-next" class="ctrl-btn" type="button" aria-label="Geser polaroid ke kanan">&rarr;</button>
+        </div>
+      </div>
+
+      <div class="polaroid-track" id="polaroid-track" tabindex="0" aria-label="Daftar kartu polaroid kenangan"></div>
+    </section>
+
+    <!-- Bagian 5: Tentang Kamu + Pelukan Virtual -->
+    <section class="reasons-section section-reveal" data-reveal="left" aria-label="Alasan sayang">
+      <p class="section-tag">05 / Tentang Kamu</p>
       <h2>Hal sederhana yang bikin aku selalu sayang</h2>
-      <div class="reasons-list">
-        <div class="reason-card">
+      <div class="reasons-ribbon">
+        <div class="reason-row">
           <span class="reason-num">01</span>
           <p>Caramu tetap lembut bahkan saat harimu lagi berat dan penuh lelah.</p>
         </div>
-        <div class="reason-card">
+        <div class="reason-row">
           <span class="reason-num">02</span>
           <p>Cerita panjangmu tentang hal-hal kecil yang selalu berhasil bikin aku betah dengar berjam-jam.</p>
         </div>
-        <div class="reason-card">
+        <div class="reason-row">
           <span class="reason-num">03</span>
           <p>Pelukanmu yang selalu terasa seperti tempat paling aman buat pulang.</p>
         </div>
@@ -182,9 +197,9 @@
       </div>
     </section>
 
-    <!-- Bagian 5: Surat Panjang dengan Efek Ketik -->
-    <section class="letter-section section-reveal" aria-label="Surat cinta">
-      <p class="section-tag">05 / Surat Untukmu</p>
+    <!-- Bagian 6: Surat Panjang dengan Efek Ketik -->
+    <section class="letter-section section-reveal" data-reveal="zoom" aria-label="Surat cinta">
+      <p class="section-tag">06 / Surat Untukmu</p>
       <div class="letter-paper">
         <p class="letter-salutation">Untuk kamu, Sayang,</p>
         <p id="typed-letter" class="letter-body"></p>
@@ -193,7 +208,7 @@
     </section>
 
     <!-- Penutup -->
-    <footer class="closing section-reveal">
+    <footer class="closing section-reveal" data-reveal="zoom">
       <h2>Sekali lagi, selamat ulang tahun, Sayang.</h2>
       <p>Kamu boleh putar ulang kilas baliknya atau nyalakan kembang apinya lagi.</p>
       <div class="closing-actions">
