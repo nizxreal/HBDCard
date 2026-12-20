@@ -1,3 +1,50 @@
+// Tambah atau edit daftar foto kenangan di sini (bebas sebanyak apa pun!).
+// Cukup taruh file fotonya di folder photos/ lalu tambahkan item baru di bawah.
+const MEMORIES = [
+  {
+    src: "photos/foto1.jpg",
+    date: "Chapter 01",
+    title: "Senyum yang bikin jatuh cinta lagi",
+    caption: "Hari waktu kamu senyum tanpa sadar, aku langsung sadar kalau aku mau jagain senyum ini selama mungkin.",
+    sign: "Selamanya favoritku"
+  },
+  {
+    src: "photos/foto2.jpg",
+    date: "Chapter 02",
+    title: "Waktu yang selalu terasa kurang",
+    caption: "Pulang paling malam pun rasanya masih kurang lama kalau masih sama kamu. Setiap menit selalu berarti.",
+    sign: "Jangan bosan jalan bareng"
+  },
+  {
+    src: "photos/foto3.jpg",
+    date: "Chapter 03",
+    title: "Sebelahmu selalu jadi rumah",
+    caption: "Di antara semua tempat ramai dan kepala yang penuh pikiran, duduk di sebelahmu selalu bikin semuanya tenang.",
+    sign: "Tempat pulang paling nyaman"
+  },
+  {
+    src: "photos/foto4.jpg",
+    date: "Chapter 04",
+    title: "Lebih banyak tawa tahun ini",
+    caption: "Semoga di umur barumu ini, lebih banyak hal kecil yang bikin kamu ketawa lepas kayak di foto ini.",
+    sign: "Aku ikut bahagia lihatnya"
+  },
+  {
+    src: "photos/foto5.jpg",
+    date: "Chapter 05",
+    title: "Langkah kecil bersama",
+    caption: "Terima kasih sudah sabar menemaniku tumbuh, belajar, dan melewati hari-hari yang tidak selalu mudah.",
+    sign: "Bareng terus ya"
+  },
+  {
+    src: "photos/foto6.jpg",
+    date: "Chapter 06",
+    title: "Bab berikutnya milik kita",
+    caption: "Masih banyak tempat yang belum kita datangi dan cerita yang belum kita tulis. Aku siap jalanin semuanya sama kamu.",
+    sign: "Selamat ulang tahun, Sayang"
+  }
+];
+
 const LETTER_TEXT = `Selamat ulang tahun ya, Sayang.
 
 Di umur barumu ini, aku tidak minta hal yang muluk-muluk. Aku cuma ingin kamu selalu sehat, selalu dikelilingi hal-hal baik, dan jangan pernah ragu sama betapa berharganya dirimu.
@@ -5,6 +52,8 @@ Di umur barumu ini, aku tidak minta hal yang muluk-muluk. Aku cuma ingin kamu se
 Kalau suatu hari dunia terasa terlalu berisik atau pundakmu lagi capek, ingat ya: kamu selalu punya tempat untuk pulang. Aku selalu ada di sini buat dengerin semua ceritamu, tanpa menghakimi, tanpa buru-buru.
 
 Terima kasih sudah bertahan sejauh ini, dan terima kasih sudah memilih berjalan bersamaku. Selamat bertambah usia, tetaplah jadi kamu yang selalu aku sayang.`;
+
+const SLIDE_DURATION_MS = 5800;
 
 const gate = document.getElementById("intro-gate");
 const openBtn = document.getElementById("open-btn");
@@ -14,8 +63,22 @@ const flame = document.getElementById("flame");
 const flameHalo = document.getElementById("flame-halo");
 const smokeWrap = document.getElementById("smoke-wrap");
 const wishStatus = document.getElementById("wish-status");
-const micBtn = document.getElementById("mic-btn");
+
+const cinemaSlidesEl = document.getElementById("cinema-slides");
+const cinemaOverlayEl = document.querySelector(".cinema-overlay");
+const cinemaDateEl = document.getElementById("cinema-date");
+const cinemaCounterEl = document.getElementById("cinema-counter");
+const cinemaTitleEl = document.getElementById("cinema-title");
+const cinemaCaptionEl = document.getElementById("cinema-caption");
+const cinemaDotsEl = document.getElementById("cinema-dots");
+const cinemaControlsEl = document.querySelector(".cinema-controls");
+const fbPrevBtn = document.getElementById("fb-prev");
+const fbNextBtn = document.getElementById("fb-next");
+const fbToggleBtn = document.getElementById("fb-toggle");
+
+const galleryGridEl = document.getElementById("gallery-grid");
 const typedLetter = document.getElementById("typed-letter");
+const replayFlashbackBtn = document.getElementById("replay-flashback");
 const replayBtn = document.getElementById("replay-confetti");
 const musicToggle = document.getElementById("music-toggle");
 const musicLabel = document.getElementById("music-label");
@@ -30,12 +93,12 @@ const confettiCtx = confettiCanvas.getContext("2d");
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// --- Resize & Partikel Latar ---
+// --- Partikel Cahaya Latar ---
 let ambientDots = [];
 function resizeCanvases() {
   ambientCanvas.width = confettiCanvas.width = window.innerWidth;
   ambientCanvas.height = confettiCanvas.height = window.innerHeight;
-  const count = Math.min(45, Math.floor(window.innerWidth / 28));
+  const count = Math.min(48, Math.floor(window.innerWidth / 26));
   ambientDots = Array.from({ length: count }, () => ({
     x: Math.random() * ambientCanvas.width,
     y: Math.random() * ambientCanvas.height,
@@ -132,7 +195,7 @@ function tickConfetti() {
   }
 }
 
-// --- Kotak Musik Web Audio (tanpa file mp3 eksternal) ---
+// --- Kotak Musik Web Audio ---
 const MELODY = [
   [261.63, 0.35], [261.63, 0.25], [293.66, 0.6], [261.63, 0.6], [349.23, 0.6], [329.63, 1.1],
   [261.63, 0.35], [261.63, 0.25], [293.66, 0.6], [261.63, 0.6], [392.0, 0.6], [349.23, 1.1],
@@ -182,8 +245,158 @@ function setMusicState(on) {
     clearTimeout(noteTimer);
   }
 }
-
 musicToggle.addEventListener("click", () => setMusicState(!musicPlaying));
+
+// --- Render Flashback Cinema & Galeri Polaroid dari MEMORIES ---
+function renderMemories() {
+  MEMORIES.forEach((m, idx) => {
+    // 1. Cinema slide
+    const slide = document.createElement("div");
+    slide.className = "cinema-slide";
+    slide.dataset.placeholder = `${m.date} — ${m.title}`;
+    const img = document.createElement("img");
+    img.src = m.src;
+    img.alt = m.title;
+    img.loading = idx < 2 ? "eager" : "lazy";
+    img.addEventListener("error", () => {
+      img.style.display = "none";
+      slide.classList.add("is-missing");
+    });
+    slide.appendChild(img);
+    cinemaSlidesEl.appendChild(slide);
+
+    // 2. Progress segment
+    const seg = document.createElement("button");
+    seg.type = "button";
+    seg.className = "progress-seg";
+    seg.setAttribute("aria-label", `Lompat ke foto ${idx + 1}`);
+    const fill = document.createElement("span");
+    fill.className = "progress-seg-fill";
+    seg.appendChild(fill);
+    seg.addEventListener("click", () => goToSlide(idx, true));
+    cinemaDotsEl.appendChild(seg);
+
+    // 3. Polaroid flip card
+    const card = document.createElement("article");
+    card.className = "polaroid";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-pressed", "false");
+    card.innerHTML = `
+      <div class="polaroid-inner">
+        <div class="polaroid-face polaroid-front">
+          <div class="polaroid-img-wrap">
+            <img src="${m.src}" alt="${m.title}" loading="lazy" />
+          </div>
+          <p class="polaroid-caption">${m.title}</p>
+          <span class="flip-hint">Ketuk untuk balik &rarr;</span>
+        </div>
+        <div class="polaroid-face polaroid-back">
+          <span class="back-tag">${m.date}</span>
+          <p>${m.caption}</p>
+          <span class="back-sign">${m.sign}</span>
+        </div>
+      </div>
+    `;
+    const pImg = card.querySelector("img");
+    pImg.addEventListener("error", () => {
+      pImg.style.display = "none";
+      pImg.parentElement.classList.add("is-missing");
+    });
+    const toggleFlip = () => {
+      const flipped = card.classList.toggle("is-flipped");
+      card.setAttribute("aria-pressed", String(flipped));
+    };
+    card.addEventListener("click", toggleFlip);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleFlip();
+      }
+    });
+    galleryGridEl.appendChild(card);
+  });
+}
+renderMemories();
+
+// --- Logika Cinema Flashback ---
+let currentSlide = 0;
+let fbTimer = null;
+let fbPlaying = true;
+let fbStarted = false;
+
+function formatNum(n) {
+  return String(n).padStart(2, "0");
+}
+
+function goToSlide(index, resetTimer = true) {
+  const slides = cinemaSlidesEl.querySelectorAll(".cinema-slide");
+  const segs = cinemaDotsEl.querySelectorAll(".progress-seg");
+  if (!slides.length) return;
+
+  currentSlide = (index + slides.length) % slides.length;
+  const item = MEMORIES[currentSlide];
+
+  slides.forEach((s, i) => {
+    const active = i === currentSlide;
+    s.classList.toggle("is-active", active);
+    if (active) {
+      const img = s.querySelector("img");
+      if (img) {
+        img.style.animation = "none";
+        void img.offsetWidth;
+        img.style.animation = "";
+      }
+    }
+  });
+
+  segs.forEach((seg, i) => {
+    seg.classList.remove("is-active", "is-done");
+    if (i < currentSlide) seg.classList.add("is-done");
+    if (i === currentSlide) {
+      void seg.offsetWidth;
+      seg.classList.add("is-active");
+    }
+  });
+
+  cinemaOverlayEl.classList.add("is-switching");
+  setTimeout(() => {
+    cinemaDateEl.textContent = item.date;
+    cinemaCounterEl.textContent = `${formatNum(currentSlide + 1)} / ${formatNum(slides.length)}`;
+    cinemaTitleEl.textContent = item.title;
+    cinemaCaptionEl.textContent = item.caption;
+    cinemaOverlayEl.classList.remove("is-switching");
+  }, 240);
+
+  if (resetTimer && fbPlaying) scheduleFlashback();
+}
+
+function scheduleFlashback() {
+  clearTimeout(fbTimer);
+  if (!fbPlaying || prefersReducedMotion) return;
+  fbTimer = setTimeout(() => goToSlide(currentSlide + 1, true), SLIDE_DURATION_MS);
+}
+
+function startFlashback(fromStart = false) {
+  fbStarted = true;
+  fbPlaying = true;
+  fbToggleBtn.textContent = "Jeda";
+  cinemaControlsEl.classList.remove("is-paused");
+  goToSlide(fromStart ? 0 : currentSlide, true);
+}
+
+fbPrevBtn.addEventListener("click", () => goToSlide(currentSlide - 1, true));
+fbNextBtn.addEventListener("click", () => goToSlide(currentSlide + 1, true));
+fbToggleBtn.addEventListener("click", () => {
+  fbPlaying = !fbPlaying;
+  fbToggleBtn.textContent = fbPlaying ? "Jeda" : "Lanjut";
+  cinemaControlsEl.classList.toggle("is-paused", !fbPlaying);
+  if (fbPlaying) {
+    scheduleFlashback();
+  } else {
+    clearTimeout(fbTimer);
+  }
+});
 
 // --- Surat Efek Ketik ---
 let letterStarted = false;
@@ -214,7 +427,7 @@ openBtn.addEventListener("click", () => {
   story.hidden = false;
   musicToggle.hidden = false;
   setMusicState(true);
-  launchConfetti(100);
+  launchConfetti(105);
 
   const revealSections = document.querySelectorAll(".section-reveal");
   const observer = new IntersectionObserver(
@@ -222,6 +435,9 @@ openBtn.addEventListener("click", () => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         entry.target.classList.add("is-visible");
+        if (entry.target.classList.contains("flashback-section") && !fbStarted) {
+          startFlashback(true);
+        }
         if (entry.target.classList.contains("letter-section")) typeLetter();
         observer.unobserve(entry.target);
       }
@@ -231,26 +447,8 @@ openBtn.addEventListener("click", () => {
   revealSections.forEach((el) => observer.observe(el));
 });
 
-// --- Lilin & Tiup Mikrofon ---
+// --- Lilin (Tanpa Mic) ---
 let candleLit = true;
-let micStream = null;
-let micRaf = null;
-
-function blowOutCandle(viaMic = false) {
-  if (!candleLit) return;
-  candleLit = false;
-  flame.classList.add("is-out");
-  flameHalo.classList.add("is-out");
-  smokeWrap.classList.remove("is-smoking");
-  void smokeWrap.offsetWidth;
-  smokeWrap.classList.add("is-smoking");
-  wishStatus.textContent = viaMic
-    ? "Berhasil ditiup! Semoga semua doamu hari ini terkabul, Sayang."
-    : "Semoga semua doamu hari ini dikabulkan satu per satu.";
-  launchConfetti(140, 0.5, 0.48);
-  stopMic();
-}
-
 candleBtn.addEventListener("click", () => {
   if (!candleLit) {
     candleLit = true;
@@ -260,82 +458,19 @@ candleBtn.addEventListener("click", () => {
     wishStatus.textContent = "Lilinnya dinyalakan lagi. Buat doa baru, Sayang.";
     return;
   }
-  blowOutCandle(false);
-});
+  candleLit = false;
+  flame.classList.add("is-out");
+  flameHalo.classList.add("is-out");
+  smokeWrap.classList.remove("is-smoking");
+  void smokeWrap.offsetWidth;
+  smokeWrap.classList.add("is-smoking");
+  wishStatus.textContent = "Doamu terkirim. Sekarang lihat kilas balik kita di bawah ya.";
+  launchConfetti(140, 0.5, 0.48);
 
-function stopMic() {
-  if (micRaf) cancelAnimationFrame(micRaf);
-  micRaf = null;
-  if (micStream) {
-    micStream.getTracks().forEach((t) => t.stop());
-    micStream = null;
-  }
-  micBtn.classList.remove("is-listening");
-  micBtn.textContent = "Gunakan Mikrofon untuk Tiup";
-}
-
-micBtn.addEventListener("click", async () => {
-  if (micStream) {
-    stopMic();
-    return;
-  }
-  if (!candleLit) candleBtn.click();
-  if (!navigator.mediaDevices?.getUserMedia) {
-    wishStatus.textContent = "Browser tidak mendukung mikrofon, ketuk apinya saja ya.";
-    return;
-  }
-  try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const micCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const source = micCtx.createMediaStreamSource(micStream);
-    const analyser = micCtx.createAnalyser();
-    analyser.fftSize = 256;
-    source.connect(analyser);
-    const data = new Uint8Array(analyser.frequencyBinCount);
-
-    micBtn.classList.add("is-listening");
-    micBtn.textContent = "Mendengarkan tiupan... (ketuk untuk batal)";
-    wishStatus.textContent = "Tiup agak dekat ke mikrofon HP-mu...";
-
-    const listen = () => {
-      if (!micStream || !candleLit) return;
-      analyser.getByteFrequencyData(data);
-      const avg = data.reduce((a, b) => a + b, 0) / data.length;
-      if (avg > 42) {
-        micCtx.close().catch(() => {});
-        blowOutCandle(true);
-        return;
-      }
-      micRaf = requestAnimationFrame(listen);
-    };
-    listen();
-  } catch {
-    wishStatus.textContent = "Izin mikrofon ditolak, ketuk apinya langsung untuk meniup.";
-    stopMic();
-  }
-});
-
-// --- Polaroid 3D Flip ---
-document.querySelectorAll(".polaroid").forEach((card) => {
-  const toggleFlip = () => {
-    const flipped = card.classList.toggle("is-flipped");
-    card.setAttribute("aria-pressed", String(flipped));
-  };
-  card.addEventListener("click", toggleFlip);
-  card.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggleFlip();
-    }
-  });
-});
-
-// Fallback bila foto belum diisi
-document.querySelectorAll(".polaroid-img-wrap img").forEach((img) => {
-  img.addEventListener("error", () => {
-    img.style.display = "none";
-    img.parentElement.classList.add("is-missing");
-  });
+  setTimeout(() => {
+    document.querySelector(".flashback-section").scrollIntoView({ behavior: "smooth" });
+    if (!fbStarted) startFlashback(true);
+  }, 1500);
 });
 
 // --- Tahan Tombol untuk Pelukan Virtual ---
@@ -383,6 +518,12 @@ hugBtn.addEventListener("pointerdown", () => {
 hugBtn.addEventListener("pointerup", resetHold);
 hugBtn.addEventListener("pointerleave", resetHold);
 hugBtn.addEventListener("pointercancel", resetHold);
+
+// --- Tombol Penutup ---
+replayFlashbackBtn.addEventListener("click", () => {
+  document.querySelector(".flashback-section").scrollIntoView({ behavior: "smooth" });
+  startFlashback(true);
+});
 
 replayBtn.addEventListener("click", () => {
   launchConfetti(150);
