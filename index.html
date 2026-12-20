@@ -76,19 +76,20 @@
       <p id="wish-status" class="wish-status" aria-live="polite">Lilinnya masih menyala, buat doamu dulu lalu ketuk apinya ya.</p>
     </section>
 
-    <!-- Bagian 2: Cinema Flashback Otomatis (Banyak Foto Dinamis) -->
-    <section class="flashback-section section-reveal" aria-label="Pemutaran kilas balik foto">
+    <!-- Bagian 2: Hybrid Cinema Flashback (Animasi Canvas + Frame Foto Melayang Opsional) -->
+    <section class="flashback-section section-reveal" aria-label="Pemutaran kilas balik">
       <p class="section-tag">02 / Kilas Balik Kita</p>
       <h2>Memutar ulang potongan waktu</h2>
-      <p class="section-desc">Duduk manis, biar tiap momen berputar pelan satu per satu seperti film pendek tentang kita.</p>
+      <p class="section-desc">Setiap bab punya suasana animasinya sendiri—dengan atau tanpa foto, ceritanya tetap hidup.</p>
 
       <div class="cinema-frame">
+        <canvas id="cinema-canvas" class="cinema-canvas" aria-hidden="true"></canvas>
         <div class="cinema-grain" aria-hidden="true"></div>
         <div class="cinema-vignette" aria-hidden="true"></div>
         <div class="cinema-letterbox top" aria-hidden="true"></div>
         <div class="cinema-letterbox bottom" aria-hidden="true"></div>
 
-        <!-- Slide foto di-render otomatis dari script.js (bisa isi sebanyak apa pun di MEMORIES) -->
+        <!-- Frame foto melayang (hanya muncul jika chapter punya foto yang valid) -->
         <div class="cinema-slides" id="cinema-slides"></div>
 
         <div class="cinema-overlay">
@@ -103,20 +104,50 @@
       </div>
 
       <div class="cinema-controls">
-        <button id="fb-prev" class="ctrl-btn" type="button" aria-label="Foto sebelumnya">&larr;</button>
+        <button id="fb-prev" class="ctrl-btn" type="button" aria-label="Bab sebelumnya">&larr;</button>
         <div class="cinema-progress-wrap" id="cinema-dots" aria-label="Progres kilas balik"></div>
         <button id="fb-toggle" class="ctrl-btn" type="button" aria-label="Jeda atau lanjutkan kilas balik">Jeda</button>
-        <button id="fb-next" class="ctrl-btn" type="button" aria-label="Foto berikutnya">&rarr;</button>
+        <button id="fb-next" class="ctrl-btn" type="button" aria-label="Bab berikutnya">&rarr;</button>
       </div>
     </section>
 
-    <!-- Bagian 3: Galeri Filmstrip & Polaroid Flip -->
-    <section class="gallery-section section-reveal" aria-label="Galeri foto kenangan">
-      <p class="section-tag">03 / Album Rahasia</p>
-      <h2>Sentuh foto mana pun yang kamu rindu</h2>
-      <p class="section-desc">Ketuk kartu untuk membalik dan membaca catatan di baliknya.</p>
+    <!-- Bagian 3: Rasi Bintang Kenangan -->
+    <section class="constellation-section section-reveal" aria-label="Rasi bintang kenangan">
+      <p class="section-tag">03 / Rasi Bintang Kita</p>
+      <h2>Ketuk bintang untuk membuka tiap cerita</h2>
+      <p class="section-desc">Setiap bintang menyimpan satu kenangan dan harapan—gabungkan semua cahayanya.</p>
 
-      <div class="polaroid-grid" id="gallery-grid"></div>
+      <div class="constellation-wrap">
+        <div class="constellation-sky" id="constellation-sky">
+          <canvas id="constellation-canvas" class="constellation-canvas" aria-hidden="true"></canvas>
+          <div class="constellation-nodes" id="constellation-nodes"></div>
+        </div>
+
+        <article class="star-card" id="star-card" aria-live="polite">
+          <div class="star-card-media" id="star-card-media">
+            <img id="star-card-img" alt="" hidden />
+            <div class="star-emblem" id="star-emblem" aria-hidden="true">
+              <svg viewBox="0 0 80 80">
+                <circle class="emblem-orbit" cx="40" cy="40" r="30"></circle>
+                <circle class="emblem-orbit emblem-orbit-2" cx="40" cy="40" r="20"></circle>
+                <path class="emblem-star" d="M40 16 L45 35 L64 40 L45 45 L40 64 L35 45 L16 40 L35 35 Z"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="star-card-body">
+            <span class="back-tag" id="star-card-date">Chapter 01</span>
+            <h3 id="star-card-title">Senyum yang bikin jatuh cinta lagi</h3>
+            <p id="star-card-caption"></p>
+            <div class="star-card-footer">
+              <span class="back-sign" id="star-card-sign"></span>
+              <div class="star-nav">
+                <button id="star-prev" class="ctrl-btn" type="button" aria-label="Bintang sebelumnya">&larr;</button>
+                <button id="star-next" class="ctrl-btn" type="button" aria-label="Bintang berikutnya">&rarr;</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
 
     <!-- Bagian 4: Tentang Kamu + Pelukan Virtual -->

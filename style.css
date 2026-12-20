@@ -484,51 +484,70 @@ h2 {
   box-shadow: 0 32px 90px rgba(0, 0, 0, 0.68);
 }
 
+.cinema-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+}
+
 .cinema-slides {
   position: absolute;
   inset: 0;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .cinema-slide {
   position: absolute;
   inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 11% clamp(1.2rem, 5vw, 3.2rem) 24%;
   opacity: 0;
-  transition: opacity 1.5s ease-in-out;
-  background: radial-gradient(circle at center, #381e2c 0%, #120b10 85%);
+  transform: translateY(12px) scale(0.97);
+  transition: opacity 1.15s ease-in-out, transform 1.25s cubic-bezier(0.22, 0.8, 0.25, 1);
 }
 
 .cinema-slide.is-active {
   opacity: 1;
-  z-index: 1;
+  transform: translateY(0) scale(1);
 }
 
-.cinema-slide img {
+.cinema-photo-card {
+  position: relative;
+  width: clamp(150px, 31%, 250px);
+  aspect-ratio: 4 / 5;
+  padding: 0.45rem 0.45rem 1.35rem;
+  border-radius: 6px;
+  background: rgba(255, 250, 244, 0.94);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.62), 0 0 28px rgba(231, 190, 138, 0.16);
+  transform: rotate(2.4deg);
+  overflow: hidden;
+}
+
+.cinema-slide:nth-child(even) .cinema-photo-card {
+  transform: rotate(-2.2deg);
+}
+
+.cinema-photo-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transform: scale(1.02);
-  filter: sepia(14%) contrast(1.04) brightness(0.84);
+  border-radius: 3px;
+  filter: sepia(10%) contrast(1.04);
 }
 
-.cinema-slide.is-active img {
+.cinema-slide.is-active .cinema-photo-card img {
   animation: kenBurns 7s ease-out forwards;
 }
 
-.cinema-slide:nth-child(even).is-active img {
-  animation: kenBurnsAlt 7s ease-out forwards;
-}
-
-.cinema-slide.is-missing::after {
-  content: attr(data-placeholder);
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 2rem;
-  color: rgba(255, 250, 244, 0.7);
-  font-family: var(--serif);
-  font-size: 1.5rem;
+.cinema-slide.is-missing {
+  display: none;
 }
 
 .cinema-grain {
@@ -684,118 +703,209 @@ h2 {
   animation-play-state: paused;
 }
 
-/* --- Galeri Polaroid 3D Flip --- */
-.gallery-section {
+/* --- Rasi Bintang Kenangan --- */
+.constellation-section {
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.polaroid-grid {
-  margin-top: 3rem;
+.constellation-wrap {
+  margin-top: 2.8rem;
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 2.2rem 1.8rem;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.6rem;
+  align-items: stretch;
 }
 
-.polaroid {
-  perspective: 1100px;
-  height: 350px;
-  cursor: pointer;
-  outline: none;
-}
-
-.polaroid:nth-child(odd) .polaroid-inner { transform: rotate(-1.8deg); }
-.polaroid:nth-child(even) .polaroid-inner { transform: rotate(2deg); }
-
-.polaroid-inner {
+.constellation-sky {
   position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.75s cubic-bezier(0.22, 0.8, 0.25, 1);
+  min-height: 360px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(231, 190, 138, 0.24);
+  background: radial-gradient(circle at 50% 42%, #241628 0%, #0d0810 85%);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55);
 }
 
-.polaroid:hover .polaroid-inner,
-.polaroid:focus-visible .polaroid-inner {
-  transform: rotate(0deg) translateY(-8px);
-}
-
-.polaroid.is-flipped .polaroid-inner { transform: rotateY(180deg) !important; }
-
-.polaroid-face {
+.constellation-canvas,
+.constellation-nodes {
   position: absolute;
   inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  border-radius: 6px;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.48);
+  width: 100%;
+  height: 100%;
 }
 
-.polaroid-front {
-  background: var(--paper);
-  color: var(--ink);
-  padding: 0.85rem 0.85rem 1rem;
+.constellation-canvas { pointer-events: none; }
+
+.star-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--paper);
+}
+
+.star-node-core {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 14px 4px rgba(231, 190, 138, 0.65);
+  transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.star-node:hover .star-node-core,
+.star-node:focus-visible .star-node-core {
+  transform: scale(1.35);
+}
+
+.star-node.is-visited .star-node-core {
+  background: #fffaf4;
+  box-shadow: 0 0 16px 5px rgba(229, 122, 132, 0.55);
+}
+
+.star-node.is-active .star-node-core {
+  transform: scale(1.65);
+  background: var(--accent);
+  box-shadow: 0 0 22px 8px rgba(229, 122, 132, 0.85);
+}
+
+.star-node-tag {
+  position: absolute;
+  top: 34px;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.star-node.is-active .star-node-tag {
+  color: var(--gold);
+  opacity: 1;
+}
+
+.star-node:focus-visible { outline: none; }
+
+.star-card {
+  background: linear-gradient(160deg, rgba(40, 25, 34, 0.92), rgba(22, 14, 20, 0.96));
+  border: 1px solid rgba(231, 190, 138, 0.28);
+  border-radius: 18px;
+  padding: 1.4rem;
   display: flex;
   flex-direction: column;
+  gap: 1.1rem;
+  text-align: left;
+  box-shadow: 0 26px 65px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
-.polaroid-img-wrap {
+.star-card.is-switching {
+  opacity: 0.35;
+  transform: translateY(6px);
+}
+
+.star-card-media {
   position: relative;
-  flex: 1;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
   overflow: hidden;
-  background: linear-gradient(135deg, #3c2330, #5b3243);
-  border-radius: 3px;
+  background: radial-gradient(circle at center, #331c2b 0%, #140c12 90%);
+  border: 1px solid rgba(231, 190, 138, 0.18);
+  display: grid;
+  place-items: center;
 }
 
-.polaroid-img-wrap img {
+.star-card-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.6s ease;
 }
 
-.polaroid:hover .polaroid-img-wrap img { transform: scale(1.05); }
-
-.polaroid-img-wrap.is-missing::after {
-  content: "Taruh foto di folder photos/";
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  color: rgba(255, 250, 244, 0.82);
-  font-size: 0.85rem;
-  text-align: center;
+.star-card-media img[hidden] {
+  display: none;
 }
 
-.polaroid-caption {
-  margin-top: 0.75rem;
-  font-family: var(--serif);
-  font-size: 1.2rem;
-  line-height: 1.25;
+.star-emblem {
+  width: 86px;
+  height: 86px;
 }
 
-.flip-hint {
-  margin-top: 0.2rem;
-  font-size: 0.72rem;
-  color: #8a6c77;
-  letter-spacing: 0.05em;
+.star-emblem[hidden] {
+  display: none;
 }
 
-.polaroid-back {
-  transform: rotateY(180deg);
-  background: linear-gradient(160deg, #2d1c26, #1b1117);
-  border: 1px solid rgba(231, 190, 138, 0.35);
-  color: var(--text);
-  padding: 1.7rem 1.35rem;
+.star-emblem svg {
+  width: 100%;
+  height: 100%;
+}
+
+.emblem-orbit {
+  fill: none;
+  stroke: rgba(231, 190, 138, 0.35);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 5;
+  transform-origin: center;
+  animation: spinSlow 18s linear infinite;
+}
+
+.emblem-orbit-2 {
+  stroke: rgba(229, 122, 132, 0.45);
+  animation-direction: reverse;
+  animation-duration: 12s;
+}
+
+.emblem-star {
+  fill: var(--gold);
+  filter: drop-shadow(0 0 10px rgba(231, 190, 138, 0.75));
+  animation: pulseGlow 2.6s ease-in-out infinite;
+}
+
+.star-card-body {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  gap: 0.55rem;
+}
+
+.star-card-body h3 {
+  font-family: var(--serif);
+  font-size: 1.55rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--paper);
+}
+
+.star-card-body p {
+  font-size: 0.94rem;
+  color: rgba(247, 236, 232, 0.86);
+  flex: 1;
+}
+
+.star-card-footer {
+  margin-top: 0.6rem;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  text-align: left;
+  gap: 0.8rem;
+}
+
+.star-nav {
+  display: flex;
+  gap: 0.45rem;
 }
 
 .back-tag {
@@ -803,13 +913,6 @@ h2 {
   text-transform: uppercase;
   letter-spacing: 0.18em;
   color: var(--gold);
-}
-
-.polaroid-back p {
-  font-family: var(--serif);
-  font-size: 1.26rem;
-  line-height: 1.45;
-  color: var(--paper);
 }
 
 .back-sign {
@@ -1059,8 +1162,29 @@ h2 {
   to { opacity: 0; }
 }
 
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 780px) {
+  .constellation-wrap {
+    grid-template-columns: 1fr;
+  }
+  .constellation-sky {
+    min-height: 300px;
+  }
+}
+
 @media (max-width: 640px) {
   .cinema-frame { aspect-ratio: 4 / 5; }
+  .cinema-slide {
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 14%;
+  }
+  .cinema-photo-card {
+    width: clamp(145px, 48%, 210px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,8 +1,11 @@
-// Tambah atau edit daftar foto kenangan di sini (bebas sebanyak apa pun!).
-// Cukup taruh file fotonya di folder photos/ lalu tambahkan item baru di bawah.
+// Tambah atau edit daftar kenangan di sini (bebas sebanyak apa pun!).
+// Properti `src` bersifat OPSIONAL: jika foto tidak ada atau dikosongkan (""),
+// animasi kanvas & rasi bintang tetap tampil penuh tanpa kotak kosong/error.
+// Pilihan `scene`: "starfall" | "lanterns" | "fireflies" | "rainlights" | "aurora" | "heartworks"
 const MEMORIES = [
   {
     src: "photos/foto1.jpg",
+    scene: "starfall",
     date: "Chapter 01",
     title: "Senyum yang bikin jatuh cinta lagi",
     caption: "Hari waktu kamu senyum tanpa sadar, aku langsung sadar kalau aku mau jagain senyum ini selama mungkin.",
@@ -10,34 +13,39 @@ const MEMORIES = [
   },
   {
     src: "photos/foto2.jpg",
+    scene: "lanterns",
     date: "Chapter 02",
     title: "Waktu yang selalu terasa kurang",
     caption: "Pulang paling malam pun rasanya masih kurang lama kalau masih sama kamu. Setiap menit selalu berarti.",
     sign: "Jangan bosan jalan bareng"
   },
   {
-    src: "photos/foto3.jpg",
+    src: "",
+    scene: "fireflies",
     date: "Chapter 03",
     title: "Sebelahmu selalu jadi rumah",
     caption: "Di antara semua tempat ramai dan kepala yang penuh pikiran, duduk di sebelahmu selalu bikin semuanya tenang.",
     sign: "Tempat pulang paling nyaman"
   },
   {
-    src: "photos/foto4.jpg",
+    src: "",
+    scene: "rainlights",
     date: "Chapter 04",
     title: "Lebih banyak tawa tahun ini",
-    caption: "Semoga di umur barumu ini, lebih banyak hal kecil yang bikin kamu ketawa lepas kayak di foto ini.",
+    caption: "Semoga di umur barumu ini, lebih banyak hal kecil yang bikin kamu ketawa lepas dan hati tetap hangat.",
     sign: "Aku ikut bahagia lihatnya"
   },
   {
-    src: "photos/foto5.jpg",
+    src: "",
+    scene: "aurora",
     date: "Chapter 05",
     title: "Langkah kecil bersama",
     caption: "Terima kasih sudah sabar menemaniku tumbuh, belajar, dan melewati hari-hari yang tidak selalu mudah.",
     sign: "Bareng terus ya"
   },
   {
-    src: "photos/foto6.jpg",
+    src: "",
+    scene: "heartworks",
     date: "Chapter 06",
     title: "Bab berikutnya milik kita",
     caption: "Masih banyak tempat yang belum kita datangi dan cerita yang belum kita tulis. Aku siap jalanin semuanya sama kamu.",
@@ -64,6 +72,8 @@ const flameHalo = document.getElementById("flame-halo");
 const smokeWrap = document.getElementById("smoke-wrap");
 const wishStatus = document.getElementById("wish-status");
 
+const cinemaCanvas = document.getElementById("cinema-canvas");
+const cinemaCtx = cinemaCanvas.getContext("2d");
 const cinemaSlidesEl = document.getElementById("cinema-slides");
 const cinemaOverlayEl = document.querySelector(".cinema-overlay");
 const cinemaDateEl = document.getElementById("cinema-date");
@@ -76,7 +86,19 @@ const fbPrevBtn = document.getElementById("fb-prev");
 const fbNextBtn = document.getElementById("fb-next");
 const fbToggleBtn = document.getElementById("fb-toggle");
 
-const galleryGridEl = document.getElementById("gallery-grid");
+const constellationSkyEl = document.getElementById("constellation-sky");
+const constellationCanvas = document.getElementById("constellation-canvas");
+const constellationCtx = constellationCanvas.getContext("2d");
+const constellationNodesEl = document.getElementById("constellation-nodes");
+const starCardEl = document.getElementById("star-card");
+const starCardImgEl = document.getElementById("star-card-img");
+const starEmblemEl = document.getElementById("star-emblem");
+const starCardDateEl = document.getElementById("star-card-date");
+const starCardTitleEl = document.getElementById("star-card-title");
+const starCardCaptionEl = document.getElementById("star-card-caption");
+const starCardSignEl = document.getElementById("star-card-sign");
+const starPrevBtn = document.getElementById("star-prev");
+const starNextBtn = document.getElementById("star-next");
 const typedLetter = document.getElementById("typed-letter");
 const replayFlashbackBtn = document.getElementById("replay-flashback");
 const replayBtn = document.getElementById("replay-confetti");
@@ -247,77 +269,295 @@ function setMusicState(on) {
 }
 musicToggle.addEventListener("click", () => setMusicState(!musicPlaying));
 
-// --- Render Flashback Cinema & Galeri Polaroid dari MEMORIES ---
+// --- Render Hybrid Cinema & Rasi Bintang Kenangan ---
+const starPoints = [];
+let activeStar = 0;
+const visitedStars = new Set([0]);
+const availablePhotos = new Map();
+
+function buildStarCoords(total) {
+  const presets = [
+    [0.2, 0.34], [0.36, 0.22], [0.5, 0.36],
+    [0.64, 0.22], [0.8, 0.35], [0.68, 0.6],
+    [0.5, 0.76], [0.32, 0.6]
+  ];
+  return Array.from({ length: total }, (_, i) => {
+    if (i < presets.length) return { x: presets[i][0], y: presets[i][1] };
+    const angle = (i / total) * Math.PI * 2 - Math.PI / 2;
+    return {
+      x: 0.5 + Math.cos(angle) * 0.32,
+      y: 0.5 + Math.sin(angle) * 0.28
+    };
+  });
+}
+
+function showStarMemory(idx) {
+  activeStar = (idx + MEMORIES.length) % MEMORIES.length;
+  visitedStars.add(activeStar);
+  const m = MEMORIES[activeStar];
+
+  constellationNodesEl.querySelectorAll(".star-node").forEach((node, i) => {
+    node.classList.toggle("is-active", i === activeStar);
+    node.classList.toggle("is-visited", visitedStars.has(i));
+  });
+
+  starCardEl.classList.add("is-switching");
+  setTimeout(() => {
+    starCardDateEl.textContent = m.date;
+    starCardTitleEl.textContent = m.title;
+    starCardCaptionEl.textContent = m.caption;
+    starCardSignEl.textContent = m.sign;
+
+    const hasPhoto = Boolean(m.src && availablePhotos.get(activeStar) !== false);
+    if (hasPhoto) {
+      starCardImgEl.src = m.src;
+      starCardImgEl.alt = m.title;
+      starCardImgEl.hidden = false;
+      starEmblemEl.hidden = true;
+    } else {
+      starCardImgEl.hidden = true;
+      starCardImgEl.removeAttribute("src");
+      starEmblemEl.hidden = false;
+    }
+    starCardEl.classList.remove("is-switching");
+  }, 150);
+}
+
+starCardImgEl.addEventListener("error", () => {
+  availablePhotos.set(activeStar, false);
+  starCardImgEl.hidden = true;
+  starEmblemEl.hidden = false;
+});
+
+starPrevBtn.addEventListener("click", () => showStarMemory(activeStar - 1));
+starNextBtn.addEventListener("click", () => showStarMemory(activeStar + 1));
+
 function renderMemories() {
+  const coords = buildStarCoords(MEMORIES.length);
   MEMORIES.forEach((m, idx) => {
-    // 1. Cinema slide
+    // 1. Frame foto melayang (hanya tampil jika src valid)
     const slide = document.createElement("div");
     slide.className = "cinema-slide";
-    slide.dataset.placeholder = `${m.date} — ${m.title}`;
-    const img = document.createElement("img");
-    img.src = m.src;
-    img.alt = m.title;
-    img.loading = idx < 2 ? "eager" : "lazy";
-    img.addEventListener("error", () => {
-      img.style.display = "none";
+    if (m.src) {
+      const card = document.createElement("div");
+      card.className = "cinema-photo-card";
+      const img = document.createElement("img");
+      img.src = m.src;
+      img.alt = m.title;
+      img.loading = idx < 2 ? "eager" : "lazy";
+      img.addEventListener("load", () => availablePhotos.set(idx, true));
+      img.addEventListener("error", () => {
+        availablePhotos.set(idx, false);
+        slide.classList.add("is-missing");
+      });
+      card.appendChild(img);
+      slide.appendChild(card);
+    } else {
+      availablePhotos.set(idx, false);
       slide.classList.add("is-missing");
-    });
-    slide.appendChild(img);
+    }
     cinemaSlidesEl.appendChild(slide);
 
     // 2. Progress segment
     const seg = document.createElement("button");
     seg.type = "button";
     seg.className = "progress-seg";
-    seg.setAttribute("aria-label", `Lompat ke foto ${idx + 1}`);
+    seg.setAttribute("aria-label", `Lompat ke bab ${idx + 1}`);
     const fill = document.createElement("span");
     fill.className = "progress-seg-fill";
     seg.appendChild(fill);
     seg.addEventListener("click", () => goToSlide(idx, true));
     cinemaDotsEl.appendChild(seg);
 
-    // 3. Polaroid flip card
-    const card = document.createElement("article");
-    card.className = "polaroid";
-    card.tabIndex = 0;
-    card.setAttribute("role", "button");
-    card.setAttribute("aria-pressed", "false");
-    card.innerHTML = `
-      <div class="polaroid-inner">
-        <div class="polaroid-face polaroid-front">
-          <div class="polaroid-img-wrap">
-            <img src="${m.src}" alt="${m.title}" loading="lazy" />
-          </div>
-          <p class="polaroid-caption">${m.title}</p>
-          <span class="flip-hint">Ketuk untuk balik &rarr;</span>
-        </div>
-        <div class="polaroid-face polaroid-back">
-          <span class="back-tag">${m.date}</span>
-          <p>${m.caption}</p>
-          <span class="back-sign">${m.sign}</span>
-        </div>
-      </div>
-    `;
-    const pImg = card.querySelector("img");
-    pImg.addEventListener("error", () => {
-      pImg.style.display = "none";
-      pImg.parentElement.classList.add("is-missing");
-    });
-    const toggleFlip = () => {
-      const flipped = card.classList.toggle("is-flipped");
-      card.setAttribute("aria-pressed", String(flipped));
-    };
-    card.addEventListener("click", toggleFlip);
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggleFlip();
-      }
-    });
-    galleryGridEl.appendChild(card);
+    // 3. Node bintang di rasi
+    const pos = coords[idx];
+    starPoints.push(pos);
+    const starBtn = document.createElement("button");
+    starBtn.type = "button";
+    starBtn.className = "star-node";
+    starBtn.style.left = `${pos.x * 100}%`;
+    starBtn.style.top = `${pos.y * 100}%`;
+    starBtn.setAttribute("aria-label", `Buka ${m.date}: ${m.title}`);
+    starBtn.innerHTML = `<span class="star-node-core"></span><span class="star-node-tag">${formatNum(idx + 1)}</span>`;
+    starBtn.addEventListener("click", () => showStarMemory(idx));
+    constellationNodesEl.appendChild(starBtn);
   });
+  showStarMemory(0);
 }
+
+// --- Animasi Kanvas Hybrid Cinema ---
+const SCENES = ["starfall", "lanterns", "fireflies", "rainlights", "aurora", "heartworks"];
+const sceneSeeds = Array.from({ length: 42 }, (_, i) => ({
+  x: Math.random(),
+  y: Math.random(),
+  s: Math.random() * 1.8 + 0.6,
+  v: Math.random() * 0.6 + 0.35,
+  p: i * 0.77
+}));
+let cinemaRaf = null;
+
+function resizeStageCanvases() {
+  const cRect = cinemaCanvas.parentElement.getBoundingClientRect();
+  if (cRect.width > 0) {
+    cinemaCanvas.width = Math.round(cRect.width);
+    cinemaCanvas.height = Math.round(cRect.height);
+  }
+  const sRect = constellationSkyEl.getBoundingClientRect();
+  if (sRect.width > 0) {
+    constellationCanvas.width = Math.round(sRect.width);
+    constellationCanvas.height = Math.round(sRect.height);
+  }
+}
+window.addEventListener("resize", resizeStageCanvases);
+
+function drawCinemaFrame(t) {
+  const w = cinemaCanvas.width;
+  const h = cinemaCanvas.height;
+  if (!w || !h) return;
+
+  const item = MEMORIES[currentSlide] || MEMORIES[0];
+  const scene = item.scene || SCENES[currentSlide % SCENES.length];
+
+  const palettes = {
+    starfall: ["#120c1e", "#2b1630"],
+    lanterns: ["#170c14", "#3b1c24"],
+    fireflies: ["#0b1417", "#192d29"],
+    rainlights: ["#0e0f1a", "#261c2c"],
+    aurora: ["#0b1320", "#221730"],
+    heartworks: ["#190b16", "#371628"]
+  };
+  const [cTop, cBot] = palettes[scene] || palettes.starfall;
+  const bg = cinemaCtx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, cTop);
+  bg.addColorStop(1, cBot);
+  cinemaCtx.fillStyle = bg;
+  cinemaCtx.fillRect(0, 0, w, h);
+
+  if (scene === "aurora") {
+    for (let band = 0; band < 3; band++) {
+      cinemaCtx.beginPath();
+      cinemaCtx.moveTo(0, h * 0.55);
+      for (let x = 0; x <= w; x += 24) {
+        const y = h * (0.34 + band * 0.08) + Math.sin(x * 0.008 + t * 0.9 + band) * 32;
+        cinemaCtx.lineTo(x, y);
+      }
+      cinemaCtx.lineTo(w, h);
+      cinemaCtx.lineTo(0, h);
+      cinemaCtx.closePath();
+      cinemaCtx.fillStyle = band % 2 === 0 ? "rgba(229, 122, 132, 0.12)" : "rgba(231, 190, 138, 0.1)";
+      cinemaCtx.fill();
+    }
+  }
+
+  sceneSeeds.forEach((d, i) => {
+    const px = ((d.x + (scene === "rainlights" ? -t * 0.08 * d.v : Math.sin(t * 0.3 + d.p) * 0.03)) % 1 + 1) % 1 * w;
+    const py = ((d.y + (scene === "lanterns" || scene === "heartworks" ? -t * 0.06 * d.v : scene === "rainlights" ? t * 0.35 * d.v : 0)) % 1 + 1) % 1 * h;
+
+    if (scene === "rainlights") {
+      cinemaCtx.strokeStyle = `rgba(231, 190, 138, ${0.14 + d.s * 0.08})`;
+      cinemaCtx.lineWidth = 1;
+      cinemaCtx.beginPath();
+      cinemaCtx.moveTo(px, py);
+      cinemaCtx.lineTo(px - 5, py + 16 * d.v);
+      cinemaCtx.stroke();
+    } else if (scene === "lanterns") {
+      const lw = 10 + d.s * 5;
+      const lh = lw * 1.35;
+      const glow = cinemaCtx.createRadialGradient(px, py, 1, px, py, lw * 2.2);
+      glow.addColorStop(0, "rgba(255, 200, 120, 0.45)");
+      glow.addColorStop(1, "rgba(255, 200, 120, 0)");
+      cinemaCtx.fillStyle = glow;
+      cinemaCtx.beginPath();
+      cinemaCtx.arc(px, py, lw * 2.2, 0, Math.PI * 2);
+      cinemaCtx.fill();
+      cinemaCtx.fillStyle = "rgba(255, 198, 124, 0.85)";
+      cinemaCtx.fillRect(px - lw / 2, py - lh / 2, lw, lh);
+    } else if (scene === "heartworks") {
+      const pulse = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + d.p));
+      cinemaCtx.save();
+      cinemaCtx.translate(px, py);
+      cinemaCtx.fillStyle = i % 2 === 0 ? `rgba(229, 122, 132, ${pulse * 0.55})` : `rgba(231, 190, 138, ${pulse * 0.5})`;
+      drawHeart(cinemaCtx, 4 + d.s * 3.5);
+      cinemaCtx.restore();
+    } else {
+      const alpha = scene === "fireflies" ? 0.25 + 0.7 * Math.abs(Math.sin(t * 2.1 + d.p)) : 0.3 + 0.6 * Math.abs(Math.sin(t * 1.4 + d.p));
+      cinemaCtx.beginPath();
+      cinemaCtx.arc(px, py, d.s * (scene === "fireflies" ? 2.1 : 1.3), 0, Math.PI * 2);
+      cinemaCtx.fillStyle = scene === "fireflies" ? `rgba(247, 226, 148, ${alpha})` : `rgba(255, 250, 244, ${alpha})`;
+      cinemaCtx.fill();
+    }
+  });
+
+  if (scene === "starfall") {
+    const cycle = (t * 0.38) % 1;
+    const sx = w * (0.85 - cycle * 0.7);
+    const sy = h * (0.12 + cycle * 0.45);
+    const grad = cinemaCtx.createLinearGradient(sx, sy, sx + 90, sy - 48);
+    grad.addColorStop(0, "rgba(255, 250, 244, 0.95)");
+    grad.addColorStop(1, "rgba(231, 190, 138, 0)");
+    cinemaCtx.strokeStyle = grad;
+    cinemaCtx.lineWidth = 2;
+    cinemaCtx.beginPath();
+    cinemaCtx.moveTo(sx, sy);
+    cinemaCtx.lineTo(sx + 90, sy - 48);
+    cinemaCtx.stroke();
+  }
+}
+
+// --- Animasi Kanvas Rasi Bintang ---
+const skyTwinkles = Array.from({ length: 55 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  r: Math.random() * 1.4 + 0.4,
+  phase: Math.random() * Math.PI * 2
+}));
+
+function drawConstellationFrame(t) {
+  const w = constellationCanvas.width;
+  const h = constellationCanvas.height;
+  if (!w || !h) return;
+  constellationCtx.clearRect(0, 0, w, h);
+
+  for (const s of skyTwinkles) {
+    const a = 0.18 + 0.55 * Math.abs(Math.sin(t * 1.3 + s.phase));
+    constellationCtx.beginPath();
+    constellationCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+    constellationCtx.fillStyle = `rgba(255, 250, 244, ${a})`;
+    constellationCtx.fill();
+  }
+
+  if (starPoints.length > 1) {
+    for (let i = 0; i < starPoints.length - 1; i++) {
+      const a = starPoints[i];
+      const b = starPoints[i + 1];
+      const lit = visitedStars.has(i) && visitedStars.has(i + 1);
+      constellationCtx.beginPath();
+      constellationCtx.moveTo(a.x * w, a.y * h);
+      constellationCtx.lineTo(b.x * w, b.y * h);
+      constellationCtx.strokeStyle = lit ? "rgba(229, 122, 132, 0.72)" : "rgba(231, 190, 138, 0.25)";
+      constellationCtx.lineWidth = lit ? 2 : 1.2;
+      constellationCtx.setLineDash(lit ? [] : [5, 6]);
+      constellationCtx.stroke();
+    }
+    constellationCtx.setLineDash([]);
+  }
+}
+
+function tickStages(now) {
+  const t = now * 0.001;
+  drawCinemaFrame(t);
+  drawConstellationFrame(t);
+  if (!prefersReducedMotion) cinemaRaf = requestAnimationFrame(tickStages);
+}
+
 renderMemories();
+resizeStageCanvases();
+if (prefersReducedMotion) {
+  drawCinemaFrame(1.2);
+  drawConstellationFrame(1.2);
+} else {
+  cinemaRaf = requestAnimationFrame(tickStages);
+}
 
 // --- Logika Cinema Flashback ---
 let currentSlide = 0;
@@ -428,6 +668,7 @@ openBtn.addEventListener("click", () => {
   musicToggle.hidden = false;
   setMusicState(true);
   launchConfetti(105);
+  requestAnimationFrame(resizeStageCanvases);
 
   const revealSections = document.querySelectorAll(".section-reveal");
   const observer = new IntersectionObserver(

@@ -1,12 +1,3 @@
-Taruh foto kenanganmu di folder ini:
-- foto1.jpg
-- foto2.jpg
-- foto3.jpg
-- foto4.jpg
-- foto5.jpg
-- foto6.jpg
-
-Ingin lebih banyak foto lagi (misal 10, 20, atau 30 foto)?
-1. Masukkan semua file fotonya ke folder photos/ ini.
-2. Buka script.js lalu tambahkan item baru di array MEMORIES (bagian paling atas file).
-   Otomatis akan ikut terputar di Cinema Flashback dan muncul di Album Rahasia!
+Foto di folder ini bersifat OPSIONAL.
+Kalau kamu masih punya beberapa foto (misal foto1.jpg, foto2.jpg), taruh di folder ini lalu isi properti `src` di array MEMORIES pada script.js.
+Untuk bab yang tidak punya foto, kosongkan saja `src: ""` — animasi kanvas & rasi bintang akan tampil penuh tanpa kotak kosong.
