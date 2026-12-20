@@ -10,103 +10,179 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Kontrol Musik Kotak Musik (Web Audio) -->
+  <button id="music-toggle" class="music-pill" type="button" hidden aria-label="Nyalakan atau matikan musik">
+    <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span id="music-label">Musik: Nyala</span>
+  </button>
 
   <!-- Layar Pembuka -->
   <section id="intro-gate" class="gate" aria-label="Pembuka ucapan">
     <div class="ambient-glow"></div>
-    <button id="open-btn" class="envelope-btn" type="button" aria-label="Buka kejutan ulang tahun">
-      <span class="envelope-seal" aria-hidden="true">&#10084;</span>
-      <span class="envelope-label">Ketuk untuk membuka, Sayang</span>
-    </button>
-    <p class="gate-hint">Pastikan layar penuh, pelan-pelan bacanya ya</p>
+    <div class="envelope-stage">
+      <button id="open-btn" class="envelope-btn" type="button" aria-label="Buka kejutan ulang tahun">
+        <span class="envelope-flap" aria-hidden="true"></span>
+        <span class="envelope-seal" aria-hidden="true">&#10084;</span>
+        <span class="envelope-label">Ketuk Segel untuk Membuka, Sayang</span>
+        <span class="envelope-sub">Ada sesuatu yang kusimpan khusus buat kamu</span>
+      </button>
+    </div>
+    <p class="gate-hint">Nyalakan suara HP-mu pelan-pelan ya</p>
   </section>
 
   <!-- Konten Utama -->
   <main id="story" class="story" hidden>
     <header class="hero section-reveal">
-      <p class="eyebrow">Hari Spesial Untukmu</p>
+      <span class="hero-badge">Edisi Spesial Hari Lahirmu</span>
       <h1>Selamat Ulang Tahun,<br /><span class="highlight">Sayangku</span></h1>
       <p class="hero-sub">
-        Terima kasih sudah lahir ke dunia, bertahan sejauh ini, dan memilih berjalan bersamaku.
+        Terima kasih sudah lahir ke dunia, bertahan sejauh ini, dan memilih berjalan bersamaku di hari-hari baik maupun berat.
       </p>
-      <div class="scroll-cue" aria-hidden="true">Gulir pelan ke bawah</div>
+      <div class="scroll-cue" aria-hidden="true">
+        <span>Gulir pelan ke bawah</span>
+        <span class="scroll-line"></span>
+      </div>
     </header>
 
-    <!-- Bagian 1: Lilin Interaktif -->
+    <!-- Bagian 1: Lilin Interaktif + Asap + Opsi Tiup Mic -->
     <section class="cake-section section-reveal" aria-label="Tiup lilin">
       <p class="section-tag">01 / Harapan Pertama</p>
       <h2>Tutup matamu sebentar, buat satu doa</h2>
-      <p class="section-desc">Ketuk apinya untuk meniup lilin, lalu lihat apa yang muncul.</p>
+      <p class="section-desc">Ketuk apinya untuk meniup lilin, atau coba tiup langsung ke mikrofon HP-mu.</p>
 
       <div class="cake-stage">
         <button id="candle-btn" class="candle" type="button" aria-label="Tiup lilin ulang tahun">
+          <span class="smoke-wrap" id="smoke-wrap" aria-hidden="true">
+            <span class="smoke"></span>
+            <span class="smoke"></span>
+            <span class="smoke"></span>
+          </span>
+          <span class="flame-halo" id="flame-halo" aria-hidden="true"></span>
           <span class="flame" id="flame"></span>
           <span class="wick"></span>
           <span class="wax"></span>
         </button>
-        <div class="cake-top"></div>
+        <div class="cake-top">
+          <span class="drip"></span><span class="drip"></span><span class="drip"></span><span class="drip"></span>
+        </div>
         <div class="cake-body"></div>
+        <div class="cake-plate"></div>
       </div>
 
-      <p id="wish-status" class="wish-status" aria-live="polite">Lilinnya masih menyala, tiup pelan-pelan ya.</p>
+      <p id="wish-status" class="wish-status" aria-live="polite">Lilinnya masih menyala, buat doamu dulu ya.</p>
+      <button id="mic-btn" class="btn-ghost" type="button">Gunakan Mikrofon untuk Tiup</button>
     </section>
 
-    <!-- Bagian 2: Galeri Kenangan Polaroid -->
+    <!-- Bagian 2: Galeri Polaroid 3D Flip -->
     <section class="gallery-section section-reveal" aria-label="Galeri foto kenangan">
       <p class="section-tag">02 / Potongan Waktu Kita</p>
       <h2>Momen kecil yang selalu kuingat</h2>
-      <p class="section-desc">Arahkan kursor atau ketuk fotonya untuk membaca catatan di baliknya.</p>
+      <p class="section-desc">Ketuk setiap foto untuk membaliknya dan membaca catatan rahasia di belakangnya.</p>
 
       <div class="polaroid-grid" id="gallery-grid">
         <!-- Ganti src dengan path foto di folder photos/, misal: photos/foto1.jpg -->
-        <article class="polaroid" tabindex="0">
-          <div class="polaroid-img-wrap">
-            <img src="photos/foto1.jpg" alt="Kenangan pertama kita" loading="lazy" />
+        <article class="polaroid" tabindex="0" role="button" aria-pressed="false">
+          <div class="polaroid-inner">
+            <div class="polaroid-face polaroid-front">
+              <div class="polaroid-img-wrap">
+                <img src="photos/foto1.jpg" alt="Kenangan pertama kita" loading="lazy" />
+              </div>
+              <p class="polaroid-caption">Senyum yang bikin jatuh cinta lagi</p>
+              <span class="flip-hint">Ketuk untuk balik &rarr;</span>
+            </div>
+            <div class="polaroid-face polaroid-back">
+              <span class="back-tag">Catatan #01</span>
+              <p>Hari waktu kamu senyum tanpa sadar, aku langsung sadar kalau aku mau jagain senyum ini selama mungkin.</p>
+              <span class="back-sign">Selamanya favoritku</span>
+            </div>
           </div>
-          <p class="polaroid-caption">Hari waktu kamu senyum tanpa sadar, aku langsung jatuh cinta lagi.</p>
         </article>
 
-        <article class="polaroid" tabindex="0">
-          <div class="polaroid-img-wrap">
-            <img src="photos/foto2.jpg" alt="Jalan bersama" loading="lazy" />
+        <article class="polaroid" tabindex="0" role="button" aria-pressed="false">
+          <div class="polaroid-inner">
+            <div class="polaroid-face polaroid-front">
+              <div class="polaroid-img-wrap">
+                <img src="photos/foto2.jpg" alt="Jalan bersama" loading="lazy" />
+              </div>
+              <p class="polaroid-caption">Waktu yang selalu terasa kurang</p>
+              <span class="flip-hint">Ketuk untuk balik &rarr;</span>
+            </div>
+            <div class="polaroid-face polaroid-back">
+              <span class="back-tag">Catatan #02</span>
+              <p>Pulang paling malam pun rasanya masih kurang lama kalau masih sama kamu. Setiap menit selalu berarti.</p>
+              <span class="back-sign">Jangan bosan jalan bareng</span>
+            </div>
           </div>
-          <p class="polaroid-caption">Pulang paling malam tapi rasanya masih kurang lama sama kamu.</p>
         </article>
 
-        <article class="polaroid" tabindex="0">
-          <div class="polaroid-img-wrap">
-            <img src="photos/foto3.jpg" alt="Momen favorit" loading="lazy" />
+        <article class="polaroid" tabindex="0" role="button" aria-pressed="false">
+          <div class="polaroid-inner">
+            <div class="polaroid-face polaroid-front">
+              <div class="polaroid-img-wrap">
+                <img src="photos/foto3.jpg" alt="Momen favorit" loading="lazy" />
+              </div>
+              <p class="polaroid-caption">Sebelahmu selalu jadi rumah</p>
+              <span class="flip-hint">Ketuk untuk balik &rarr;</span>
+            </div>
+            <div class="polaroid-face polaroid-back">
+              <span class="back-tag">Catatan #03</span>
+              <p>Di antara semua tempat ramai dan kepala yang penuh pikiran, duduk di sebelahmu selalu bikin semuanya tenang.</p>
+              <span class="back-sign">Tempat pulang paling nyaman</span>
+            </div>
           </div>
-          <p class="polaroid-caption">Di antara semua tempat ramai, sebelahmu selalu jadi rumah.</p>
         </article>
 
-        <article class="polaroid" tabindex="0">
-          <div class="polaroid-img-wrap">
-            <img src="photos/foto4.jpg" alt="Tawa kita" loading="lazy" />
+        <article class="polaroid" tabindex="0" role="button" aria-pressed="false">
+          <div class="polaroid-inner">
+            <div class="polaroid-face polaroid-front">
+              <div class="polaroid-img-wrap">
+                <img src="photos/foto4.jpg" alt="Tawa kita" loading="lazy" />
+              </div>
+              <p class="polaroid-caption">Lebih banyak tawa tahun ini</p>
+              <span class="flip-hint">Ketuk untuk balik &rarr;</span>
+            </div>
+            <div class="polaroid-face polaroid-back">
+              <span class="back-tag">Catatan #04</span>
+              <p>Semoga di umur barumu ini, lebih banyak hal kecil yang bikin kamu ketawa lepas kayak di foto ini.</p>
+              <span class="back-sign">Aku ikut bahagia lihatnya</span>
+            </div>
           </div>
-          <p class="polaroid-caption">Semoga tahun ini lebih banyak tawa receh kayak hari ini.</p>
         </article>
       </div>
     </section>
 
-    <!-- Bagian 3: Hal-hal kecil yang kusuka -->
+    <!-- Bagian 3: Tentang Kamu + Tombol Tahan untuk Peluk -->
     <section class="reasons-section section-reveal" aria-label="Alasan sayang">
       <p class="section-tag">03 / Tentang Kamu</p>
       <h2>Hal sederhana yang bikin aku selalu sayang</h2>
       <div class="reasons-list">
         <div class="reason-card">
           <span class="reason-num">01</span>
-          <p>Caramu tetap lembut bahkan saat harimu lagi berat.</p>
+          <p>Caramu tetap lembut bahkan saat harimu lagi berat dan penuh lelah.</p>
         </div>
         <div class="reason-card">
           <span class="reason-num">02</span>
-          <p>Cerita panjangmu tentang hal-hal kecil yang selalu berhasil bikin aku betah dengar.</p>
+          <p>Cerita panjangmu tentang hal-hal kecil yang selalu berhasil bikin aku betah dengar berjam-jam.</p>
         </div>
         <div class="reason-card">
           <span class="reason-num">03</span>
           <p>Pelukanmu yang selalu terasa seperti tempat paling aman buat pulang.</p>
         </div>
+      </div>
+
+      <div class="hug-box">
+        <p class="hug-prompt">Kirim pelukan virtual dulu sebelum baca suratnya</p>
+        <button id="hug-btn" class="hug-btn" type="button" aria-label="Tahan tombol untuk pelukan">
+          <svg class="hug-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="hug-ring-bg" cx="60" cy="60" r="54"></circle>
+            <circle class="hug-ring-fill" id="hug-ring-fill" cx="60" cy="60" r="54"></circle>
+          </svg>
+          <span class="hug-heart" aria-hidden="true">&#10084;</span>
+        </button>
+        <p id="hug-status" class="hug-status" aria-live="polite">Tahan tombol hati selama 2 detik</p>
       </div>
     </section>
 
@@ -122,8 +198,8 @@
 
     <!-- Penutup -->
     <footer class="closing section-reveal">
-      <h2>Peluk jauh dulu, ya?</h2>
-      <p>Ketuk tombol di bawah kalau kamu mau ulang kembang apinya.</p>
+      <h2>Sekali lagi, selamat ulang tahun, Sayang.</h2>
+      <p>Kamu boleh ulang kembang apinya kapan pun kamu mau.</p>
       <button id="replay-confetti" class="btn-outline" type="button">Rayakan Lagi</button>
     </footer>
   </main>
